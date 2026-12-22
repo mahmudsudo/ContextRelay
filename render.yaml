@@ -14,6 +14,12 @@ services:
         value: require
       - key: DATABASE_URL
         sync: false
+      - key: MEKO_BASE_URL
+        sync: false
+      - key: MEKO_API_TOKEN
+        sync: false
+      - key: MEKO_DATAPACK_ID
+        sync: false
       - key: CONTEXTRELAY_API_KEY
         sync: false
       - key: ALLOWED_ORIGIN
