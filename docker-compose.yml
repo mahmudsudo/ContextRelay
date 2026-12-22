@@ -10,14 +10,3 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
-  app:
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      PORT: 3000
-      DATABASE_URL: postgresql://yugabyte@yugabytedb:5433/yugabyte
-      PGSSL: disable
-    depends_on:
-      yugabytedb:
-        condition: service_healthy
