@@ -11,5 +11,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: node --check src/server.js && node --check src/mekoClient.jsnode --check src/mekoClient.js
+      - run: node --check src/server.js && node --check src/mekoClient.js
       - run: npm test
