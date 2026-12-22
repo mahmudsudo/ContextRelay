@@ -1,4 +1,8 @@
 import http from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const publicDir=path.join(path.dirname(fileURLToPath(import.meta.url)),"..","public");
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 const { Pool } = pg;
@@ -11,6 +15,7 @@ const json = (res, status, data) => { res.writeHead(status, { "content-type":"ap
 async function body(req) { let s=""; for await (const c of req) { s+=c; if (s.length>maxBody) throw Object.assign(new Error("Body too large"),{status:413}); } return s ? JSON.parse(s) : {}; }
 async function init() { if(pool) await pool.query(`CREATE TABLE IF NOT EXISTS memories (id text PRIMARY KEY, workspace text NOT NULL, agent_id text NOT NULL, namespace text NOT NULL DEFAULT 'default', content text NOT NULL, tags text[] NOT NULL DEFAULT '{}', metadata jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz)`); }
 async function route(req,res) {
+ if(req.method==="GET"&&["/","/index.html","/style.css","/app.js"].includes(url.pathname)){try{const file=path.join(publicDir,url.pathname==="/"? "index.html":url.pathname.slice(1));const data=await readFile(file);res.writeHead(200,{"content-type":file.endsWith(".css")?"text/css":file.endsWith(".js")?"text/javascript":"text/html"});return res.end(data)}catch{return json(res,404,{error:"asset not found"})}}
  if(req.method==="OPTIONS"){res.writeHead(204,{"access-control-allow-origin":process.env.ALLOWED_ORIGIN||"*","access-control-allow-methods":"GET,POST,DELETE,OPTIONS","access-control-allow-headers":"content-type,x-api-key"});return res.end();}
  if(authKey && req.headers["x-api-key"]!==authKey) return json(res,401,{error:"unauthorized"});
  const url=new URL(req.url,"http://localhost");
