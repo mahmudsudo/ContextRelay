@@ -26,6 +26,16 @@ ContextRelay is a shared memory gateway for multi-agent applications. **Meko Clo
 
 Meko's MCP endpoint is shared across datapacks. The datapack is selected in each MCP tool call using `datapack_id`. The API key must be sent as `Authorization: Bearer <key>`, and Meko requires a `User-Agent` header. See [Connect your agents](https://docs.mekodata.ai/use-meko/connect/) and the [MCP Server reference](https://docs.mekodata.ai/reference/mcp-server/).
 
+## Configure YugabyteDB Cloud on Render
+
+The Cloud connection must use TLS certificate verification. In the Render service's **Secret Files** section, add the Yugabyte root CA certificate as `yugabyte-root.crt`. Render mounts it at `/etc/secrets/yugabyte-root.crt`. Then set:
+
+- `DATABASE_URL`: your Yugabyte YSQL connection string, including the correct host, port, database, and user credentials. Keep credentials in Render, never in Git.
+- `PGSSL_MODE=verify-full`
+- `PGSSL_CA_FILE=/etc/secrets/yugabyte-root.crt`
+
+The application removes `sslmode` from the connection URL and applies the selected TLS mode explicitly, so node-postgres does not silently override the supplied CA configuration. Supported modes are `disable`, `require`, `verify-ca`, and `verify-full`. Use `disable` only for local development.
+
 ## Run locally
 
 1. Start YugabyteDB:
